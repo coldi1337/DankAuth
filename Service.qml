@@ -207,7 +207,7 @@ PluginComponent {
             }
         }
     }
-    DankPopout {
+    DPopout {
         id: popout
         popupWidth: Math.round(Theme.fontSizeMedium * 34)
         popupHeight: root.preferredPopupHeight
@@ -219,7 +219,7 @@ PluginComponent {
             AuthView { service: root; compact: true; onExpandRequested: root.openWindow(); onCloseRequested: popout.close() }
         }
     }
-    DankFloatingWindow {
+    DFloatingWindow {
         id: app
         title: "DankAuth"
         surfaceColor: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)

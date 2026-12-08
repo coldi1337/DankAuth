@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic as Controls
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 Item {
     id: root
@@ -59,8 +60,8 @@ Item {
     Timer { interval: 1000; running: root.visible && root.service.surfaceOpen && root.service.unlocked; repeat: true; onTriggered: root.now = Date.now() }
     Rectangle { anchors.fill: parent; color: Theme.surface; z: -1 }
     component Label: StyledText { textFormat: Text.PlainText; color: Theme.surfaceText }
-    component Action: DankActionButton { circular: false; iconColor: Theme.surfaceText; Accessible.name: tooltipText }
-    component Chip: DankButton {
+    component Action: DActionButton { circular: false; iconColor: Theme.surfaceText; Accessible.name: tooltipText }
+    component Chip: DButton {
         property bool selected: false
         buttonHeight: Math.round(Theme.fontSizeSmall * 2.8)
         horizontalPadding: Theme.spacingM
@@ -107,7 +108,7 @@ Item {
         RowLayout {
             visible: service.unlocked
             Layout.fillWidth: true
-            DankTextField {
+            DTextField {
                 id: search
                 objectName: "searchField"
                 Layout.fillWidth: true
@@ -147,10 +148,10 @@ Item {
             visible: !!root.editingRow && service.unlocked
             Layout.fillWidth: true
             Label { Layout.fillWidth: true; text: I18n.trFor("enteAuth", "Edit tags") + " · " + (root.editingRow?.issuer || ""); elide: Text.ElideRight }
-            DankTextField { id: tagEditor; Layout.fillWidth: true; placeholderText: I18n.trFor("enteAuth", "Tags separated by commas"); maximumLength: 2000 }
+            DTextField { id: tagEditor; Layout.fillWidth: true; placeholderText: I18n.trFor("enteAuth", "Tags separated by commas"); maximumLength: 2000 }
             RowLayout {
-                DankButton { text: I18n.trFor("enteAuth", "Save"); enabled: !service.busy; onClicked: { service.saveTags(root.editingRow, tagEditor.text); root.editingRow = null; root.focusSearch(); } }
-                DankButton { text: I18n.trFor("enteAuth", "Cancel"); onClicked: { root.editingRow = null; root.focusSearch(); } }
+                DButton { text: I18n.trFor("enteAuth", "Save"); enabled: !service.busy; onClicked: { service.saveTags(root.editingRow, tagEditor.text); root.editingRow = null; root.focusSearch(); } }
+                DButton { text: I18n.trFor("enteAuth", "Cancel"); onClicked: { root.editingRow = null; root.focusSearch(); } }
             }
         }
         GridView {
@@ -279,7 +280,7 @@ Item {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.surfaceVariantText
                     text: service.step === "locked" ? I18n.trFor("enteAuth", "Enter your Ente password. Your encrypted cache also works offline.") : service.step === "email-code" ? I18n.trFor("enteAuth", "Enter the verification code sent to your email.") : service.step === "two-factor" ? I18n.trFor("enteAuth", "Enter the second-factor code for your Ente account.") : service.step === "passkey" ? I18n.trFor("enteAuth", "Verify your passkey in the browser, then return here.") : service.step === "password-decrypt" ? I18n.trFor("enteAuth", "Enter your Ente password to decrypt your codes.") : I18n.trFor("enteAuth", "Sign in with your existing Ente account. Decryption happens locally.")
                 }
-                DankTextField {
+                DTextField {
                     id: email
                     objectName: "emailField"
                     Layout.fillWidth: true
@@ -291,7 +292,7 @@ Item {
                     enabled: !service.busy
                     onAccepted: root.submit()
                 }
-                DankTextField {
+                DTextField {
                     id: credential
                     objectName: "credentialField"
                     Layout.fillWidth: true
@@ -306,15 +307,15 @@ Item {
                     onTextEdited: service.touch()
                     onAccepted: root.submit()
                 }
-                DankButton {
+                DButton {
                     Layout.fillWidth: true
                     visible: service.step !== "passkey"
                     enabled: !service.busy && (service.step === "email" ? email.text.includes("@") : credential.text.length > 0)
                     text: service.busy ? I18n.trFor("enteAuth", "Please wait…") : service.step === "locked" ? I18n.trFor("enteAuth", "Unlock") : I18n.trFor("enteAuth", "Continue")
                     onClicked: root.submit()
                 }
-                DankButton { Layout.fillWidth: true; visible: !!service.state.passkey; enabled: !service.busy; iconName: "fingerprint"; text: I18n.trFor("enteAuth", "Use passkey in browser"); onClicked: service.operate("passkey", {}) }
-                DankButton {
+                DButton { Layout.fillWidth: true; visible: !!service.state.passkey; enabled: !service.busy; iconName: "fingerprint"; text: I18n.trFor("enteAuth", "Use passkey in browser"); onClicked: service.operate("passkey", {}) }
+                DButton {
                     Layout.fillWidth: true; visible: service.step !== "email" && service.step !== "locked"
                     backgroundColor: Theme.surfaceContainerHigh; textColor: Theme.surfaceText
                     text: I18n.trFor("enteAuth", "Cancel sign-in"); onClicked: service.lock()
@@ -329,7 +330,7 @@ Item {
                 text: service.demo ? I18n.trFor("enteAuth", "Preview · copying disabled") : service.busy ? I18n.trFor("enteAuth", "Please wait…") : service.unlocked ? (service.state.syncStatus === "current" ? I18n.trFor("enteAuth", "Up to date") : service.state.syncStatus === "error" ? I18n.trFor("enteAuth", "Sync error") : I18n.trFor("enteAuth", "Offline · cached codes")) + " · " + (service.state.syncedAt ? Qt.formatTime(new Date(service.state.syncedAt), "HH:mm") : "—") : I18n.trFor("enteAuth", "Locked")
                 font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceVariantText; elide: Text.ElideRight
             }
-            DankButton {
+            DButton {
                 visible: !!service.state.hasAccount && !service.demo
                 buttonHeight: Math.round(Theme.fontSizeSmall * 2.8)
                 backgroundColor: logoutConfirm ? Theme.error : Theme.surfaceContainerHigh
